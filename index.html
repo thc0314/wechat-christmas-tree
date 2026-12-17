@@ -264,7 +264,7 @@
       padding: 0 13px 0 11px;
       border-radius: 999px;
       border: 1px solid rgba(242, 210, 154, .28);
-      background: rgba(6, 16, 36, .62);
+      background: rgba(6, 16, 36, .84);
       color: var(--gold-bright);
       font-size: 11.5px;
       letter-spacing: .12em;
@@ -272,8 +272,6 @@
       opacity: 0;
       transform: translateY(-6px);
       transition: opacity .7s ease 3.05s, transform .7s var(--ease-out) 3.05s, border-color .25s, background .25s;
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
       box-shadow: 0 6px 20px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .07);
     }
     .letter-chip svg { width: 14px; height: 14px; color: var(--gold); }
@@ -355,14 +353,12 @@
       padding: 6px 15px 6px 18px;
       border-radius: 999px;
       border: 1px solid rgba(196, 226, 255, .3);
-      background: rgba(5, 14, 34, .56);
+      background: rgba(5, 14, 34, .8);
       color: rgba(244, 249, 255, .94);
       max-width: min(300px, 86vw);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 6px 20px rgba(0, 0, 0, .26);
     }
     .greeting.is-custom {
@@ -454,13 +450,11 @@
       margin-top: -4px;
       border-radius: 999px;
       border: 1px solid rgba(190, 224, 255, .22);
-      background: rgba(5, 14, 34, .46);
-      color: rgba(210, 232, 255, .86);
+      background: rgba(5, 14, 34, .74);
+      color: rgba(210, 232, 255, .9);
       font-size: 11px;
       letter-spacing: .1em;
       cursor: pointer;
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
       transition: border-color .25s, color .25s, background .25s, transform .2s var(--ease-out);
       -webkit-tap-highlight-color: transparent;
     }
@@ -490,7 +484,6 @@
       box-shadow: 0 14px 40px rgba(226, 176, 98, .34), 0 2px 6px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .92), inset 0 -2px 5px rgba(128, 82, 28, .32);
       transition: transform .24s var(--ease-out), box-shadow .24s, filter .24s;
       -webkit-tap-highlight-color: transparent;
-      animation: ctaHalo 3.8s ease-in-out infinite;
     }
     .cta::before {
       content: "";
@@ -505,10 +498,6 @@
     .cta svg { width: 18px; height: 18px; flex: none; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .55)); }
     .cta:hover { filter: brightness(1.04); }
     .cta:active { transform: scale(.965); }
-    @keyframes ctaHalo {
-      0%, 100% { box-shadow: 0 14px 40px rgba(226, 176, 98, .34), 0 0 0 0 rgba(247, 206, 134, .26), 0 2px 6px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .92), inset 0 -2px 5px rgba(128, 82, 28, .32); }
-      50% { box-shadow: 0 16px 50px rgba(240, 194, 118, .48), 0 0 0 10px rgba(247, 206, 134, 0), 0 2px 6px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .96), inset 0 -2px 5px rgba(128, 82, 28, .32); }
-    }
     .intro-hint {
       margin: 0;
       font-size: 10.5px;
@@ -537,7 +526,7 @@
       gap: 8px;
       padding: 8px 15px;
       border-radius: 999px;
-      background: rgba(5, 14, 32, .68);
+      background: rgba(5, 14, 32, .86);
       border: 1px solid rgba(186, 222, 255, .26);
       color: rgba(238, 245, 255, .9);
       font-size: 11.5px;
@@ -545,8 +534,6 @@
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .08);
       transition: opacity .7s ease 3.5s, transform .7s var(--ease-out) 3.5s;
     }
@@ -576,15 +563,13 @@
       padding: 0;
       border-radius: 50%;
       border: 1px solid rgba(190, 222, 255, .26);
-      background: linear-gradient(180deg, rgba(13, 30, 58, .82), rgba(5, 12, 28, .86));
+      background: linear-gradient(180deg, rgba(13, 30, 58, .94), rgba(5, 12, 28, .96));
       color: var(--gold);
       display: inline-flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .08);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
       transition: transform .2s var(--ease-out), border-color .25s, background .25s;
       flex: none;
     }
@@ -627,11 +612,9 @@
     .pill-primary:hover { filter: brightness(1.04); }
     .pill-ghost {
       border: 1px solid rgba(196, 226, 255, .34);
-      background: linear-gradient(180deg, rgba(13, 32, 62, .84), rgba(4, 12, 28, .9));
+      background: linear-gradient(180deg, rgba(13, 32, 62, .94), rgba(4, 12, 28, .96));
       color: #f7f1e2;
       box-shadow: 0 8px 26px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -1px 0 rgba(0, 0, 0, .3);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
     }
     .pill-ghost svg { color: #f6d79f; filter: drop-shadow(0 0 6px rgba(255, 205, 130, .35)); }
     .pill-ghost:hover { border-color: rgba(242, 210, 154, .56); }
@@ -644,7 +627,7 @@
       max-width: min(316px, calc(100vw - 44px));
       padding: 10px 16px;
       border-radius: 16px;
-      background: rgba(6, 16, 36, .84);
+      background: rgba(6, 16, 36, .95);
       border: 1px solid rgba(190, 222, 255, .28);
       font-family: var(--serif);
       font-size: 13px;
@@ -652,8 +635,6 @@
       letter-spacing: .04em;
       color: var(--gold-bright);
       text-align: center;
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
       box-shadow: 0 12px 34px rgba(0, 0, 0, .34), inset 0 1px 0 rgba(255, 255, 255, .06);
       opacity: 0;
       pointer-events: none;
@@ -729,12 +710,10 @@
       padding: 3px 10px;
       border-radius: 999px;
       border: 1px solid rgba(188, 222, 255, .26);
-      background: rgba(5, 14, 32, .56);
-      color: rgba(216, 234, 255, .82);
+      background: rgba(5, 14, 32, .78);
+      color: rgba(216, 234, 255, .86);
       font-size: 10px;
       letter-spacing: .12em;
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
       transition: color .2s, border-color .2s, background .2s;
     }
     .bless-edit svg { width: 10px; height: 10px; opacity: .9; }
@@ -762,8 +741,6 @@
       pointer-events: none;
       transition: opacity .3s ease, transform .3s var(--ease-out);
       box-shadow: 0 14px 38px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .07);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
     }
     .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
@@ -1153,17 +1130,17 @@
       width: 13px;
       height: 13px;
       border-radius: 50%;
-      background: radial-gradient(circle at 36% 34%, #fff 0%, #dcefff 42%, rgba(140, 190, 255, .2) 76%);
-      box-shadow: 0 0 16px 5px rgba(190, 228, 255, .78), 0 0 44px 16px rgba(120, 180, 255, .4);
+      background: radial-gradient(circle at 36% 34%, #fff 0%, #e2f2ff 40%, rgba(150, 200, 255, .22) 76%);
+      box-shadow: 0 0 18px 4px rgba(190, 228, 255, .7);
       flex: none;
     }
     .wish-orb-text {
       max-width: 248px;
       padding: 7px 13px;
       border-radius: 999px;
-      background: rgba(8, 28, 23, .84);
-      border: 1px solid rgba(242, 210, 154, .34);
-      color: var(--gold-bright);
+      background: rgba(6, 16, 36, .92);
+      border: 1px solid rgba(190, 224, 255, .44);
+      color: #eaf4ff;
       font-family: var(--serif);
       font-size: 12.5px;
       line-height: 1.5;
@@ -1172,9 +1149,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .32);
     }
 
     /* Noscript */
@@ -1673,6 +1648,13 @@ const S = {
   wishStars: [],
   wishFlight: null,
   wishNoteTimer: null,
+  lastSheetClosedAt: 0,
+  lastSheetDraw: 0,
+  lastInputBlurAt: 0,
+  inputFocused: false,
+  resizePending: false,
+  resizeBuilds: 0,
+  qualityLog: [],
   musicOn: true,
   audioReady: false,
   quality: 0,
@@ -1789,7 +1771,7 @@ const AudioEngine = (() => {
     ignite: [[60, 0, .075, 2.8], [72, .02, .12, 2.3], [79, .10, .105, 2.5], [84, .20, .095, 2.8], [88, .34, .07, 3.0]],
     burst: [[86, 0, .052, 1.7], [91, .045, .042, 1.8], [84, .10, .04, 1.9]],
     star: [[84, 0, .075, 2.2], [88, .06, .07, 2.3], [91, .12, .062, 2.5], [96, .20, .05, 2.6]],
-    wish: [[72, 0, .055, 1.9], [74, .07, .058, 1.9], [76, .14, .062, 2.0], [79, .21, .068, 2.1], [81, .28, .072, 2.2], [84, .36, .076, 2.3], [88, .45, .08, 2.5], [91, .56, .07, 2.8]],
+    wish: [[72, 0, .06, 1.9], [76, .08, .064, 2.0], [79, .16, .068, 2.1], [84, .25, .074, 2.3], [88, .35, .078, 2.5], [91, .47, .07, 2.7]],
     accept: [[76, 0, .065, 2.0], [79, .08, .065, 2.1], [84, .17, .07, 2.3], [88, .27, .06, 2.6]],
   };
   let sfxCursor = 0;
@@ -1984,7 +1966,7 @@ const AudioEngine = (() => {
       const base = sfxCursor++ % 3;
       notes = [SFX.burst[base], SFX.burst[(base + 1) % 3].map((v, i) => (i === 0 ? v + 2 : v))];
     }
-    for (const [m, off, g, d] of notes) bell(m, now + off, g, d, 3);
+    for (const [m, off, g, d] of notes) bell(m, now + off, g, d, 2);
   }
 
   return {
@@ -3416,11 +3398,11 @@ const TIER = [
 ];
 const raysOn = false;
 
-function computeDPR() {
+function computeDPR(w = W, h = H) {
   const t = TIER[S.quality];
   let d = Math.min(window.devicePixelRatio || 1, t.dpr);
-  const need = W * H * d * d;
-  if (need > t.maxPx) d = Math.sqrt(t.maxPx / (W * H));
+  const need = w * h * d * d;
+  if (need > t.maxPx) d = Math.sqrt(t.maxPx / (w * h));
   return Math.max(1, Math.min(d, 3));
 }
 
@@ -3977,12 +3959,25 @@ function buildBackdrop() {
 }
 
 let resizeTimer = 0;
+function isKeyboardHeightChange(nw, nh) {
+  if (nw !== W || nh >= H) return false;
+  const coarse = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+  if (!coarse) return false;
+  const now = performance.now();
+  return !!S.sheet || S.inputFocused || isEditable(document.activeElement) || (now - S.lastInputBlurAt < 1400) || (now - S.lastSheetClosedAt < 1400);
+}
 function resize(scaleExisting = true) {
   const rect = app.getBoundingClientRect();
+  const nw = Math.max(1, Math.round(rect.width || window.innerWidth));
+  const nh = Math.max(1, Math.round(rect.height || window.innerHeight));
+  // Never rebuild the canvas at a temporary keyboard-shrunk height on touch devices.
+  if (isKeyboardHeightChange(nw, nh)) { S.resizePending = true; return; }
+  const nd = computeDPR(nw, nh);
+  // Skip expensive rebuilds when geometry and DPR are unchanged (e.g. mobile keyboard open/close)
+  if (nw === W && nh === H && nd === DPR) return;
   const oldW = W, oldH = H;
-  W = Math.max(1, Math.round(rect.width || window.innerWidth));
-  H = Math.max(1, Math.round(rect.height || window.innerHeight));
-  DPR = computeDPR();
+  W = nw; H = nh; DPR = nd;
+  S.resizeBuilds++;
   computeLayout();
   setCanvasSize();
   initBloomBuffers();
@@ -4450,10 +4445,11 @@ function startWishFlight(text) {
     text, orb, startX, startY, ctrlX, ctrlY, endX, endY,
     x: startX, y: startY,
     t0: performance.now(),
-    dur: S.reducedMotion ? 420 : 1560,
+    dur: S.reducedMotion ? 420 : 1380,
     lastEmit: 0,
-    lastRing: 0,
+    ringDone: false,
   };
+  spawnRing(startX, startY, { r0: 4, r1: 40, life: 0.45, kind: 'gold', alpha: 0.26 });
   AudioEngine.sfx('wish');
   vibrate(8);
   hideHint();
@@ -4473,24 +4469,21 @@ function updateWishFlight(now) {
   const al = p < 0.1 ? p / 0.1 : 1 - smoothstep(0.82, 1, p);
   f.orb.style.transform = `translate(-50%, -50%) translate(${(x - f.startX).toFixed(2)}px, ${(y - f.startY).toFixed(2)}px) scale(${sc.toFixed(3)})`;
   f.orb.style.opacity = al.toFixed(3);
-  if (!S.reducedMotion && p < 0.9 && now - f.lastEmit > 34) {
+  if (!S.reducedMotion && p < 0.88 && now - f.lastEmit > 56) {
     f.lastEmit = now;
-    const count = 1 + (Math.random() < 0.55 ? 1 : 0);
-    for (let i = 0; i < count; i++) {
-      const streak = Math.random() < 0.45;
-      spawnSpark(x + rand(-5, 5), y + rand(-5, 5), {
-        vx: rand(-22, 22), vy: rand(-8, 18),
-        life: 0.5 + rand(0.65),
-        size: streak ? 12 + rand(9) : 6 + rand(9),
-        spr: streak ? (Math.random() < 0.6 ? SPR.streakWhite : SPR.streakGold) : (Math.random() < 0.6 ? SPR.sparkWhite : SPR.sparkIce),
-        streak, rot: Math.PI / 2 + rand(-0.5, 0.5),
-        grav: -16, drag: 2.2,
-      });
-    }
+    const streak = Math.random() < 0.34;
+    spawnSpark(x + rand(-5, 5), y + rand(-5, 5), {
+      vx: rand(-20, 20), vy: rand(-8, 16),
+      life: 0.48 + rand(0.55),
+      size: streak ? 12 + rand(8) : 6 + rand(7),
+      spr: streak ? (Math.random() < 0.6 ? SPR.streakWhite : SPR.streakGold) : (Math.random() < 0.6 ? SPR.sparkWhite : SPR.sparkIce),
+      streak, rot: Math.PI / 2 + rand(-0.5, 0.5),
+      grav: -16, drag: 2.2,
+    });
   }
-  if (!S.reducedMotion && now - f.lastRing > 180) {
-    f.lastRing = now;
-    spawnRing(x, y, { r0: 4, r1: 46, life: 0.5, kind: 'gold', alpha: 0.3 });
+  if (!f.ringDone && p > 0.46) {
+    f.ringDone = true;
+    spawnRing(x, y, { r0: 4, r1: 38, life: 0.46, kind: 'gold', alpha: 0.24 });
   }
   if (p >= 1) finishWishFlight(f);
 }
@@ -4499,21 +4492,20 @@ function finishWishFlight(f) {
   if (f.orb && f.orb.parentNode) f.orb.parentNode.removeChild(f.orb);
   if (S.wishFlight === f) S.wishFlight = null;
   const sx = f.endX, sy = f.endY;
-  S.starFlare = 2.5;
-  S.starPulse = 1.5;
-  S.touchPulse = 1.25;
-  S.bloomBoost = Math.min(1.2, S.bloomBoost + 0.6);
-  S.swirlBoost = Math.min(3.2, S.swirlBoost + 1.3);
-  spawnRing(sx, sy, { r0: 8, r1: 300, life: 0.74, kind: 'gold', alpha: 0.66 });
-  spawnRing(sx, sy, { r0: 5, r1: 170, life: 0.95, kind: 'mint', alpha: 0.38 });
-  spawnFlash(sx, sy, { r0: 12, r1: 110, life: 0.4, alpha: 0.8 });
-  for (let i = 0; i < (S.reducedMotion ? 8 : 34); i++) {
-    const a = rand(TAU), sp = 55 + rand(260);
+  S.starFlare = 2.2;
+  S.starPulse = 1.38;
+  S.touchPulse = 1.15;
+  S.bloomBoost = Math.min(0.9, S.bloomBoost + 0.3);
+  S.swirlBoost = Math.min(3.2, S.swirlBoost + 1.0);
+  spawnRing(sx, sy, { r0: 8, r1: 250, life: 0.72, kind: 'gold', alpha: 0.56 });
+  spawnFlash(sx, sy, { r0: 10, r1: 84, life: 0.36, alpha: 0.58 });
+  for (let i = 0; i < (S.reducedMotion ? 6 : 20); i++) {
+    const a = rand(TAU), sp = 55 + rand(230);
     const streak = i % 2 === 0;
     spawnSpark(sx, sy, {
-      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 36,
-      life: 0.66 + rand(0.9),
-      size: streak ? 14 + rand(14) : 8 + rand(11),
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 34,
+      life: 0.62 + rand(0.8),
+      size: streak ? 13 + rand(12) : 8 + rand(9),
       spr: streak ? (i % 3 === 0 ? SPR.streakIce : SPR.streakWhite) : (i % 3 === 0 ? SPR.sparkIce : SPR.sparkWhite),
       streak, rot: a, grav: 38, drag: 1.65,
     });
@@ -4666,6 +4658,12 @@ function bindCanvas() {
 /* ============================================================
    Sheets
    ============================================================ */
+function isEditable(el) {
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable === true;
+}
+
 function openSheet(el, focusTarget) {
   if (S.sheet === el) return;
   if (S.sheet) closeSheet(S.sheet, true);
@@ -4677,12 +4675,20 @@ function openSheet(el, focusTarget) {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => el.classList.add('is-open'));
   });
+  const target = focusTarget || el.querySelector('.sheet-close') || el.querySelector('button, input, textarea');
+  // Delay focusing text fields on touch devices until the sheet slide-in finishes,
+  // so the soft keyboard animation does not collide with the opening transition.
+  const fieldFocus = isEditable(target);
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const delay = fieldFocus && (coarse || 'ontouchstart' in window) ? 380 : 120;
   setTimeout(() => {
-    const target = focusTarget || el.querySelector('.sheet-close') || el.querySelector('button, input, textarea');
     if (target && S.sheet === el) {
-      try { target.focus({ preventScroll: true }); } catch (_) {}
+      try {
+        target.focus({ preventScroll: true });
+        if (isEditable(target)) S.inputFocused = true;
+      } catch (_) {}
     }
-  }, 120);
+  }, delay);
 }
 
 function closeSheet(el = S.sheet, immediate = false) {
@@ -4690,6 +4696,9 @@ function closeSheet(el = S.sheet, immediate = false) {
   el.classList.remove('is-open');
   if (S.sheet === el) S.sheet = null;
   if (!S.sheet) app.classList.remove('sheet-open');
+  S.lastSheetClosedAt = performance.now();
+  S.inputFocused = false;
+  S.lastInputBlurAt = performance.now();
   if (el._hideTimer) clearTimeout(el._hideTimer);
   const finish = () => {
     el.hidden = true;
@@ -4701,6 +4710,16 @@ function closeSheet(el = S.sheet, immediate = false) {
     const f = S.lastFocus;
     S.lastFocus = null;
     setTimeout(() => { try { f.focus({ preventScroll: true }); } catch (_) {} }, 30);
+  }
+  // If geometry changed while the keyboard was up, revisit after it settles.
+  if (S.resizePending) {
+    clearTimeout(closeSheet._resizeTimer);
+    closeSheet._resizeTimer = setTimeout(() => {
+      if (S.resizePending) {
+        S.resizePending = false;
+        resize(true);
+      }
+    }, 900);
   }
 }
 
@@ -4796,6 +4815,7 @@ function bindWish() {
       return;
     }
     S.wishes++;
+    try { wishInput.blur(); } catch (_) {}
     closeSheet(wishSheet);
     startWishFlight(text);
     setTimeout(() => {
@@ -4980,20 +5000,46 @@ function bindIntro() {
   });
 }
 function bindResize() {
-  const onResize = () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => resize(true), 70);
+  document.addEventListener('focusin', (e) => {
+    if (isEditable(e.target)) S.inputFocused = true;
+  });
+  document.addEventListener('focusout', (e) => {
+    if (isEditable(e.target)) {
+      S.inputFocused = false;
+      S.lastInputBlurAt = performance.now();
+    }
+  });
+  const canApplyNow = () => {
+    if (S.sheet) return false;
+    if (S.inputFocused || isEditable(document.activeElement)) return false;
+    const now = performance.now();
+    if (now - S.lastInputBlurAt < 700) return false;
+    if (now - S.lastSheetClosedAt < 700) return false;
+    return true;
   };
-  window.addEventListener('resize', onResize);
-  window.addEventListener('orientationchange', onResize);
+  const onResize = (force = false) => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!force && !canApplyNow()) {
+        S.resizePending = true;
+        return;
+      }
+      S.resizePending = false;
+      resize(true);
+    }, 90);
+  };
+  window.addEventListener('resize', () => onResize(false));
+  window.addEventListener('orientationchange', () => onResize(true));
   if (window.visualViewport) {
     let lastW = window.visualViewport.width, lastH = window.visualViewport.height;
     window.visualViewport.addEventListener('resize', () => {
       const vv = window.visualViewport;
-      if (Math.abs(vv.width - lastW) > 2 || Math.abs(vv.height - lastH) > 2) {
-        lastW = vv.width; lastH = vv.height;
-        onResize();
-      }
+      const wChanged = Math.abs(vv.width - lastW) > 2;
+      const hChanged = Math.abs(vv.height - lastH) > 2;
+      lastW = vv.width; lastH = vv.height;
+      // Height-only changes are almost always the soft keyboard / address bar; ignore them
+      if (!wChanged && hChanged) return;
+      if (wChanged) onResize(true);
     });
   }
   setTimeout(() => resize(true), 320);
@@ -6211,6 +6257,7 @@ function updateAmbient(t, dt) {
 function applyTier(n) {
   n = clamp(n, 0, TIER.length - 1);
   const t = TIER[n];
+  S.qualityLog.push({ q: n, sec: +(performance.now() / 1000).toFixed(1), ema: +S.frameEMA.toFixed(1), slow: S.slowFrames, phase: S.phase, sheet: S.sheet ? S.sheet.id : null });
   S.quality = n;
   S.fineStride = t.fine;
   S.needleStride = t.needle;
@@ -6231,6 +6278,8 @@ function applyTier(n) {
 
 function trackPerf(rawDt, now) {
   S.fps = lerp(S.fps, 1 / Math.max(0.001, rawDt), 0.06);
+  // Sheet-open frames are intentionally throttled (~24fps); never treat them as device slowness.
+  if (S.sheet) return;
   if (!S.opened || S.quality >= TIER.length - 1) return;
   if (now - S.revealStart < 4200) return;
   const ms = rawDt * 1000;
@@ -6287,6 +6336,11 @@ function renderFrame(t) {
 function frame(now) {
   if (!S.running) return;
   S.raf = requestAnimationFrame(frame);
+  // While a sheet is open, the canvas is dimmed behind a scrim; render at ~24fps to keep sheet/typing buttery smooth.
+  if (S.sheet) {
+    if (now - S.lastSheetDraw < 42) { S.lastT = now; return; }
+    S.lastSheetDraw = now;
+  }
   const rawDt = Math.max(0.0005, (now - S.lastT) / 1000);
   S.lastT = now;
   const dt = clamp(rawDt, 0.001, 0.05);
@@ -6381,6 +6435,9 @@ function initDebug() {
       counts: { fine: fine.length, needles: needles.length, sparkles: sparkles.length, lights: lights.length, ornaments: ornaments.length, motes: motes.length, snow: snow.length, dust: dust.length, ribbons: ribbons.length, swirls: swirls.reduce((a, r) => a + r.n, 0), branches: branches.length },
       reducedMotion: S.reducedMotion,
       sheet: S.sheet ? S.sheet.id : null,
+      resizeBuilds: S.resizeBuilds,
+      qualityLog: S.qualityLog,
+      sparks: sparks.length,
       star: { x: +starScreen.x.toFixed(1), y: +starScreen.y.toFixed(1), r: +starScreen.r.toFixed(1) },
       canvas: { w: canvas.width, h: canvas.height },
       blessing: { to: P.to, msg: P.msg, from: P.from },
