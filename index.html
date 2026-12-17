@@ -7,17 +7,19 @@
   <meta name="color-scheme" content="dark">
   <title>星愿圣诞树 · 把极光与星光送给你</title>
   <meta name="description" content="极光、雪山与冰湖上的粒子圣诞树。轻触点亮，拖动旋转；可编辑祝福对象与祝福话语，把专属星光链接发给特别的 TA。">
+  <link rel="canonical" href="https://thc0314.github.io/wechat-christmas-tree/">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://thc0314.github.io/wechat-christmas-tree/">
   <meta property="og:title" content="星愿圣诞树 · 把极光与星光送给你">
   <meta property="og:description" content="轻触点亮，拖动旋转；写下 TA 的名字和祝福话语，把一整棵极光圣诞树送给特别的 TA。">
-  <meta property="og:image" content="share-cover.jpg">
+  <meta property="og:image" content="https://thc0314.github.io/wechat-christmas-tree/share-cover.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="极光下的蓝白粒子圣诞树与 Merry Christmas 祝福">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="share-cover.jpg">
-  <meta itemprop="image" content="share-cover.jpg">
-  <link rel="image_src" href="share-cover.jpg">
+  <meta name="twitter:image" content="https://thc0314.github.io/wechat-christmas-tree/share-cover.jpg">
+  <meta itemprop="image" content="https://thc0314.github.io/wechat-christmas-tree/share-cover.jpg">
+  <link rel="image_src" href="https://thc0314.github.io/wechat-christmas-tree/share-cover.jpg">
   <meta name="format-detection" content="telephone=no,email=no,address=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -682,6 +684,8 @@
     }
     .is-open .blessing { opacity: 1; transform: translateX(-50%); pointer-events: auto; }
     .sheet-open .blessing { opacity: 0 !important; pointer-events: none !important; transition: opacity .2s ease; }
+    .is-open.revealed .blessing { transition-delay: 0s; transition-duration: .45s; }
+    .is-open.revealed .hint { transition-delay: 0s; }
     .bless-script {
       display: block;
       font-family: var(--script);
@@ -4377,6 +4381,7 @@ function finishReveal() {
   S.phase = 'open';
   S.revealProgress = 1;
   S.tn = 2;
+  app.classList.add('revealed');
   S.starFlare = Math.max(S.starFlare, 1.45);
   S.starPulse = Math.max(S.starPulse, 1.12);
   S.bloomBoost = Math.min(1.2, S.bloomBoost + 0.35);

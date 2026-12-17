@@ -1,5 +1,9 @@
 # 星愿圣诞树 · 极光与星光
 
+> **在线地址（已部署，可直接发微信）：** <https://thc0314.github.io/wechat-christmas-tree/>
+>
+> 仓库：<https://github.com/thc0314/wechat-christmas-tree>
+
 一棵可以发到微信里的可交互粒子圣诞树。视觉以参考视频为标准：极光夜空、雪山、冰湖、蓝白冰晶粒子圣诞树、发光螺旋灯带、银白星芒、红 / 金 / 白玻璃挂饰与金色灯笼、湖面星尘漩涡环、手写体 Merry Christmas；**不包含参考视频左侧的代码浮层**。
 
 - 单文件 `index.html`（约 237 KB），零外部依赖、零网络请求（无 CDN、无外链字体、无音频/图片文件）
@@ -77,7 +81,15 @@ index.html
 share-cover.jpg
 ```
 
-任选一种托管方式：
+当前已部署在 GitHub Pages（`thc0314/wechat-christmas-tree` 仓库 `main` 分支根目录），更新后推送到 `main` 即自动重新发布：
+
+```bash
+git add index.html share-cover.jpg README.md
+git commit -m "update"
+git push
+```
+
+想换其他托管方式或用自定义域名加速，也可以任选：
 
 - **Cloudflare Pages / Netlify / Vercel**：新建站点，直接拖入或上传这个文件夹，得到 `https://xxx.pages.dev` / `https://xxx.netlify.app`
 - **GitHub Pages**：新建仓库 → 上传文件 → Settings → Pages → 选择分支，得到 `https://<用户名>.github.io/<仓库>/`
@@ -94,7 +106,7 @@ share-cover.jpg
 关于微信链接卡片：
 
 - 卡片标题与描述优先读取 `<title>`、`<meta name="description">` 与 Open Graph 标签，已写好；封面为 `share-cover.jpg`（1200×630）
-- 为了让微信 / 其他平台稳定抓取封面，部署后建议把 `index.html` 中的 `og:image` / `twitter:image` / `itemprop="image"` 改成绝对地址，例如 `https://你的域名/share-cover.jpg`
+- 当前版本已把 `og:image` / `twitter:image` / `itemprop="image"` 写成绝对地址 `https://thc0314.github.io/wechat-christmas-tree/share-cover.jpg`；如果以后绑定自定义域名，记得同步改成新域名
 - 自定义分享标题需要公众号与微信 JS-SDK 签名，本项目不依赖、也不伪造该能力；「复制链接 + 右上角 ···」在微信内最可靠
 
 ---
