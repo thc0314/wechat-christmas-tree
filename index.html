@@ -109,8 +109,7 @@
       position: absolute;
       pointer-events: none;
       will-change: transform;
-      opacity: .98;
-      mix-blend-mode: screen;
+      opacity: 1;
     }
     .aurora-a {
       width: 118vw;
@@ -222,8 +221,15 @@
     .is-paused .aurora,
     .is-paused .cta,
     .is-paused .cta::before { animation-play-state: paused; }
+    .sheet-open .aurora,
+    .sheet-open .cta::before { animation-play-state: paused; }
+    .sheet-open .grain { display: none; }
     .fx-low .aurora,
     .fx-low .grain { display: none; }
+    @media (pointer: coarse) {
+      .grain { display: none; }
+      .aurora-c { display: none; }
+    }
 
     /* ============ Top bar ============ */
     .topbar {
@@ -777,6 +783,7 @@
       color: var(--ivory);
       transform: translateY(26px);
       opacity: 0;
+      will-change: transform, opacity;
       transition: transform .4s var(--ease-out), opacity .28s ease;
     }
     .sheet-wrap.is-open .sheet { transform: translateY(0); opacity: 1; }
@@ -1644,6 +1651,9 @@ const S = {
   starFlare: 0,
   starPulse: 0,
   bloomBoost: 0,
+  fxLiteUntil: 0,
+  liteMode: false,
+  lightHalo: true,
   wishes: 0,
   wishStars: [],
   wishFlight: null,
@@ -3380,6 +3390,8 @@ function buildGround() {
    Layout, projection, quality tiers
    ============================================================ */
 let W = 1, H = 1, DPR = 1;
+const IS_TOUCH = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || ('ontouchstart' in window);
+let IS_DESKTOP_BUDGET = false;
 const L = { cx: 0, cy: 0, baseY: 0, unit: 100, topY: 0, portrait: true, D: 9.2 };
 const GEO = { topY: 2.10, height: 4.08, baseR: 1.24, tiers: 10, starY: 2.32 };
 const yAt = (u) => GEO.topY - GEO.height * u;
@@ -3390,13 +3402,21 @@ function chooseBaseR() {
 }
 
 const TIER = [
-  { dpr: 3, maxPx: 3.3e6, fine: 1, needle: 1, snow: 1, mote: 1, reflect: true, bloom: 2, fg: true, aurora: true },
-  { dpr: 2.25, maxPx: 2.8e6, fine: 1, needle: 1, snow: 1, mote: 1, reflect: true, bloom: 2, fg: false, aurora: true },
-  { dpr: 1.75, maxPx: 2.0e6, fine: 2, needle: 1, snow: 0.8, mote: 0.75, reflect: false, bloom: 1, fg: false, aurora: true },
-  { dpr: 1.4, maxPx: 1.4e6, fine: 2, needle: 2, snow: 0.65, mote: 0.5, reflect: false, bloom: 1, fg: false, aurora: true },
+  { dpr: 3, maxPx: IS_TOUCH ? 3.8e6 : 5.4e6, fine: 1, needle: 1, snow: 1, mote: 1, reflect: true, bloom: 2, fg: true, aurora: true },
+  { dpr: 2.25, maxPx: 3.0e6, fine: 1, needle: 1, snow: 0.75, mote: 0.8, reflect: true, bloom: 1, fg: false, aurora: true },
+  { dpr: 1.8, maxPx: 2.2e6, fine: 2, needle: 1, snow: 0.8, mote: 0.75, reflect: false, bloom: 1, fg: false, aurora: true },
+  { dpr: 1.4, maxPx: 1.5e6, fine: 2, needle: 2, snow: 0.65, mote: 0.5, reflect: false, bloom: 1, fg: false, aurora: true },
   { dpr: 1.1, maxPx: 1.0e6, fine: 3, needle: 2, snow: 0.5, mote: 0.5, reflect: false, bloom: 0, fg: false, aurora: false },
 ];
-const raysOn = false;
+
+function chooseInitialQuality() {
+  try {
+    const cores = navigator.hardwareConcurrency || 8;
+    const mem = navigator.deviceMemory || 8;
+    if (IS_TOUCH && (cores <= 4 || mem <= 3)) return 1;
+  } catch (_) {}
+  return 0;
+}
 
 function computeDPR(w = W, h = H) {
   const t = TIER[S.quality];
@@ -3505,10 +3525,11 @@ let starScreen = { x: 0, y: 0, r: 16 };
 let coneSparksTimer = 0;
 
 function chooseBudget() {
-  const desktop = W >= 900 && H >= 560;
+  const desktop = W >= 900 && H >= 560 && !IS_TOUCH;
+  IS_DESKTOP_BUDGET = desktop;
   return desktop
-    ? { fine: 3600, needles: 360, sparkles: 160, beads: 114, ornaments: 36, motes: 78, snow: 124, dust: 32 }
-    : { fine: 2900, needles: 300, sparkles: 138, beads: 94, ornaments: 28, motes: 62, snow: 100, dust: 26 };
+    ? { fine: 4500, needles: 560, sparkles: 220, beads: 136, ornaments: 42, motes: 96, snow: 146, dust: 40, swirls: 370 }
+    : { fine: 3500, needles: 430, sparkles: 180, beads: 112, ornaments: 34, motes: 82, snow: 124, dust: 34, swirls: 318 };
 }
 
 function branchPoint(b, s, out) {
@@ -3604,6 +3625,11 @@ function buildTree() {
       spr = warm ? SPR.glowGold : (rng() < 0.62 ? SPR.glowIce : rng() < 0.55 ? SPR.glowWhite : SPR.glowBlue);
       sz = sizeBase * (2.0 + rng() * 1.25);
       alpha = alphaBase * (0.28 + rng() * 0.22);
+    } else if (r < 0.32) {
+      // extra crisp ice pinpoints for a finer, more crystalline grain
+      spr = SPR.pinFrost;
+      sz = sizeBase * (0.56 + rng() * 0.34);
+      alpha = clamp(alphaBase * (0.92 + rng() * 0.28), 0.2, 1);
     } else {
       spr = pickIceSprite(rng, u);
       sz = sizeBase * (0.8 + rng() * 0.62);
@@ -3946,11 +3972,16 @@ function buildBackdrop() {
     });
   }
   // swirl rings of ice dust rotating on the lake
+  const swTotal = BUDGET.swirls || 318;
+  const swA = Math.round(swTotal * 0.214);
+  const swB = Math.round(swTotal * 0.275);
+  const swC = Math.round(swTotal * 0.275);
+  const swD = swTotal - swA - swB - swC;
   const ringDefs = [
-    { rx: 1.16, ry: 0.23, cy: 0.09, n: 56, speed: 0.2, dir: 1, alpha: 1.0, size: 2.4, spr: SPR.pinFrost },
-    { rx: 1.6, ry: 0.26, cy: 0.15, n: 72, speed: 0.13, dir: -1, alpha: 0.84, size: 2.2, spr: SPR.pinIce },
-    { rx: 2.12, ry: 0.28, cy: 0.21, n: 72, speed: 0.095, dir: 1, alpha: 0.64, size: 2.0, spr: SPR.pinFrost },
-    { rx: 2.72, ry: 0.3, cy: 0.28, n: 62, speed: 0.07, dir: -1, alpha: 0.44, size: 1.8, spr: SPR.pinSky },
+    { rx: 1.16, ry: 0.23, cy: 0.09, n: swA, speed: 0.2, dir: 1, alpha: 1.0, size: 2.4, spr: SPR.pinFrost },
+    { rx: 1.6, ry: 0.26, cy: 0.15, n: swB, speed: 0.13, dir: -1, alpha: 0.84, size: 2.2, spr: SPR.pinIce },
+    { rx: 2.12, ry: 0.28, cy: 0.21, n: swC, speed: 0.095, dir: 1, alpha: 0.64, size: 2.0, spr: SPR.pinFrost },
+    { rx: 2.72, ry: 0.3, cy: 0.28, n: swD, speed: 0.07, dir: -1, alpha: 0.44, size: 1.8, spr: SPR.pinSky },
   ];
   for (let ri = 0; ri < ringDefs.length; ri++) {
     const d = ringDefs[ri];
@@ -4137,6 +4168,10 @@ function hideWishNote() {
   setTimeout(() => { if (!wishNote.classList.contains('is-visible')) wishNote.hidden = true; }, 550);
 }
 
+function setFxLite(ms = 600) {
+  S.fxLiteUntil = Math.max(S.fxLiteUntil, performance.now() + ms);
+}
+
 /* ============================================================
    Transient effects: soft rings, flashes, sparks
    ============================================================ */
@@ -4249,6 +4284,7 @@ function triggerBurst(x, y, opts = {}) {
   S.touchPulse = Math.min(1.7, S.touchPulse + 0.95);
   S.bloomBoost = Math.min(1.0, S.bloomBoost + 0.45);
   S.swirlBoost = Math.min(3.2, S.swirlBoost + 1.0);
+  setFxLite(750);
   spawnRing(x, y, { r0: 8, r1: R * 1.72, life: 0.68, kind: 'gold', alpha: 0.68, ease: 2.4 });
   spawnRing(x, y, { r0: 4, r1: R * 1.12, life: 0.84, kind: 'mint', alpha: 0.42, delay: 0.05, ease: 2.1 });
   spawnFlash(x, y, { r0: 10, r1: 80, life: 0.32, alpha: 0.5 });
@@ -4296,6 +4332,7 @@ function catchStar() {
   S.touchPulse = 1.25;
   S.bloomBoost = Math.min(1.2, S.bloomBoost + 0.7);
   S.swirlBoost = Math.min(3.2, S.swirlBoost + 1.2);
+  setFxLite(800);
   const sx = starScreen.x, sy = starScreen.y;
   spawnRing(sx, sy, { r0: 10, r1: 330, life: 0.78, kind: 'gold', alpha: 0.7 });
   spawnRing(sx, sy, { r0: 6, r1: 200, life: 1.0, kind: 'mint', alpha: 0.44, delay: 0.06 });
@@ -4449,6 +4486,8 @@ function startWishFlight(text) {
     lastEmit: 0,
     ringDone: false,
   };
+  setFxLite((S.reducedMotion ? 420 : 1380) + 220);
+  if (!S.running) { S.lastT = performance.now(); startLoop(); }
   spawnRing(startX, startY, { r0: 4, r1: 40, life: 0.45, kind: 'gold', alpha: 0.26 });
   AudioEngine.sfx('wish');
   vibrate(8);
@@ -4497,6 +4536,7 @@ function finishWishFlight(f) {
   S.touchPulse = 1.15;
   S.bloomBoost = Math.min(0.9, S.bloomBoost + 0.3);
   S.swirlBoost = Math.min(3.2, S.swirlBoost + 1.0);
+  setFxLite(720);
   spawnRing(sx, sy, { r0: 8, r1: 250, life: 0.72, kind: 'gold', alpha: 0.56 });
   spawnFlash(sx, sy, { r0: 10, r1: 84, life: 0.36, alpha: 0.58 });
   for (let i = 0; i < (S.reducedMotion ? 6 : 20); i++) {
@@ -4541,6 +4581,7 @@ function onPointerDown(e) {
   pointer.vx = 0; pointer.vy = 0; pointer.wake = 1; pointer.active = true;
   pointer.lastT = S.downT - 16;
   try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+  setFxLite(260);
   if (S.phase === 'open') emitTrail(e.clientX, e.clientY);
 }
 
@@ -4567,6 +4608,7 @@ function onPointerMove(e) {
     hideHint();
   }
   if (S.moved) {
+    setFxLite(320);
     S.yaw += dx * 0.0074;
     S.yawVel = clamp(lerp(S.yawVel, (dx / Math.max(0.008, (now - S.lastPT) / 1000)) * 0.0064, 0.35), -5.5, 5.5);
     S.targetTilt = clamp(S.dragStartTilt + (y - S.downY) * 0.0034, -0.24, 0.36);
@@ -4672,6 +4714,10 @@ function openSheet(el, focusTarget) {
   el.hidden = false;
   app.classList.add('sheet-open');
   S.sheet = el;
+  // If a wish orb is still flying, resolve it before freezing the canvas so it never sticks over a sheet.
+  if (S.wishFlight) finishWishFlight(S.wishFlight);
+  // Freeze the canvas and CSS animations while editing: keyboard, IME and typing get 100% of the device.
+  stopLoop();
   requestAnimationFrame(() => {
     requestAnimationFrame(() => el.classList.add('is-open'));
   });
@@ -4680,7 +4726,7 @@ function openSheet(el, focusTarget) {
   // so the soft keyboard animation does not collide with the opening transition.
   const fieldFocus = isEditable(target);
   const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-  const delay = fieldFocus && (coarse || 'ontouchstart' in window) ? 380 : 120;
+  const delay = fieldFocus && (coarse || 'ontouchstart' in window) ? 320 : 120;
   setTimeout(() => {
     if (target && S.sheet === el) {
       try {
@@ -4710,6 +4756,15 @@ function closeSheet(el = S.sheet, immediate = false) {
     const f = S.lastFocus;
     S.lastFocus = null;
     setTimeout(() => { try { f.focus({ preventScroll: true }); } catch (_) {} }, 30);
+  }
+  if (!immediate) {
+    clearTimeout(closeSheet._resumeTimer);
+    closeSheet._resumeTimer = setTimeout(() => {
+      if (!S.sheet && !document.hidden && S.initialized) {
+        S.lastT = performance.now();
+        startLoop();
+      }
+    }, 220);
   }
   // If geometry changed while the keyboard was up, revisit after it settles.
   if (S.resizePending) {
@@ -5056,7 +5111,7 @@ function bindVisibility() {
       S.paused = false;
       app.classList.remove('is-paused');
       S.lastT = performance.now();
-      startLoop();
+      if (!S.sheet) startLoop();
       if (S.opened) AudioEngine.resumeIfOn();
     }
   });
@@ -5255,6 +5310,7 @@ function drawSwirls(t) {
   const introF = S.tn < 0 ? 0.74 : S.tn > 1.5 ? 1 : lerp(0.74, 1, smoothstep(0.06, 0.8, S.tn));
   const phase = S.swirlPhase;
   const cyBase = L.baseY + 0.12 * u;
+  const lite = S.liteMode;
   c.globalCompositeOperation = 'lighter';
   for (let ri = 0; ri < swirls.length; ri++) {
     const R = swirls[ri];
@@ -5262,7 +5318,7 @@ function drawSwirls(t) {
     const ry = R.ry * u;
     const cy = cyBase + (R.cy - 0.09) * u;
     const n = R.n;
-    for (let i = 0; i < n; i++) {
+    for (let i = lite ? 1 : 0; i < n; i += (lite ? 2 : 1)) {
       const fi = i / n;
       const jit = hash01(i * 13.7 + R.ri * 71.3);
       const jit2 = hash01(i * 7.9 + R.ri * 37.1);
@@ -5277,7 +5333,7 @@ function drawSwirls(t) {
       const s = R.spr;
       c.globalAlpha = clamp(aOut, 0, 1);
       c.drawImage(A, s.x, s.y, s.s, s.s, x - sz * 0.5, y - sz * 0.5, sz, sz);
-      if (i % 11 === R.ri % 5) {
+      if (!lite && i % 12 === R.ri % 5) {
         const sp = SPR.sparkWhite;
         const ss = sz * 2.6;
         c.globalAlpha = clamp(aOut * 0.8, 0, 1);
@@ -5333,26 +5389,27 @@ function drawRibbons(t) {
     const baseA = rb.alpha * revealAll;
     if (baseA <= 0.005) continue;
     const wm = rb.widthMul;
-    // back half (dimmer)
-    pathForRibbon(rb, false);
-    c.globalAlpha = clamp(0.24 * baseA, 0, 1);
-    c.strokeStyle = 'rgba(168, 206, 255, 1)';
-    c.lineWidth = 1.5 * wm;
-    c.stroke();
-    // front half: wide glow, mid, core
+    const lite = S.liteMode;
+    // back half (dimmer) — skip secondary ribbons in lite mode
+    if (ri === 0 || !lite) {
+      pathForRibbon(rb, false);
+      c.globalAlpha = clamp((ri === 0 ? 0.22 : 0.15) * baseA, 0, 1);
+      c.strokeStyle = 'rgba(168, 206, 255, 1)';
+      c.lineWidth = (ri === 0 ? 1.5 : 1.05) * wm;
+      c.stroke();
+    }
+    // front half: one path, reused across glow / mid / core strokes
     pathForRibbon(rb, true);
-    if (ri === 0) {
+    if (!lite && ri === 0) {
       c.globalAlpha = clamp(0.11 * baseA, 0, 1);
       c.strokeStyle = 'rgba(140, 196, 255, 1)';
       c.lineWidth = 7.2 * wm;
       c.stroke();
     }
-    pathForRibbon(rb, true);
-    c.globalAlpha = clamp(0.44 * baseA, 0, 1);
+    c.globalAlpha = clamp((lite ? (ri === 0 ? 0.42 : 0.34) : 0.44) * baseA, 0, 1);
     c.strokeStyle = 'rgba(204, 232, 255, 1)';
-    c.lineWidth = (ri === 0 ? 2.8 : 2.0) * wm;
+    c.lineWidth = (ri === 0 ? (lite ? 2.5 : 2.8) : 2.0) * wm;
     c.stroke();
-    pathForRibbon(rb, true);
     c.globalAlpha = clamp(0.94 * baseA, 0, 1);
     c.strokeStyle = 'rgba(252, 254, 255, 1)';
     c.lineWidth = (ri === 0 ? 1.2 : 0.9) * wm;
@@ -5360,7 +5417,7 @@ function drawRibbons(t) {
 
     // moving comet beads along the ribbon
     if (ri < 3) {
-      const nComp = ri === 0 ? 2 : 1;
+      const nComp = lite ? (ri === 0 ? 1 : 0) : (ri === 0 ? 2 : 1);
       for (let k = 0; k < nComp; k++) {
         const off = (ri === 0 ? 0.08 + k * 0.46 : 0.2 + ri * 0.17);
         const frac = (t * (ri === 0 ? 0.055 : 0.04) + off) % 1;
@@ -5530,11 +5587,13 @@ function drawLights(t) {
     let a = p.alpha * (0.55 + 0.45 * tw) * aMul * depthAlpha(PR.z) + wave * 0.4 + p.excite * 0.35 + flash * 0.14;
     a = clamp(a, 0, 1.3);
     const mul = (0.9 + 0.26 * tw + flash * 0.14 + p.excite * 0.35) * uSc * ps;
-    // subtle halo
-    const hs = p.haloSz * mul * 1.25;
-    c.globalAlpha = clamp(0.15 * a, 0, 0.4);
-    const h = p.halo;
-    c.drawImage(A, h.x, h.y, h.s, h.s, px - hs * 0.5, py - hs * 0.5, hs, hs);
+    // subtle halo (desktop only; bloom + wide sprites cover mobile)
+    if (S.lightHalo && !S.liteMode) {
+      const hs = p.haloSz * mul * 1.25;
+      c.globalAlpha = clamp(0.15 * a, 0, 0.4);
+      const h = p.halo;
+      c.drawImage(A, h.x, h.y, h.s, h.s, px - hs * 0.5, py - hs * 0.5, hs, hs);
+    }
     // pin
     const ps2 = p.pinSz * mul;
     const s = p.pin;
@@ -6008,35 +6067,37 @@ function renderBloom(t) {
       bloomDraw(p.def.halo, p.px, p.py, sz, aMul * (0.6 + 0.4 * tw) * 0.56);
       bloomDraw(SPR.coreWhite, p.px, p.py, p.pinSz * uSc * p.ps * 0.7, aMul * 0.42);
     }
-    // sparkles
-    for (let i = 0; i < sparkles.length; i++) {
-      const p = sparkles[i];
-      if (!p.px || p.px === 0) continue;
-      const aMul = tn > 1.5 ? 1 : smoothstep(p.delay - 0.08, p.delay + 0.1, tn);
-      if (aMul <= 0.01) continue;
-      const tw = Math.pow(0.5 + 0.5 * Math.sin(t * p.twSpeed + p.twPhase), 2.2);
-      bloomDraw(p.spr, p.px, p.py, p.sz * uSc * p.ps * 1.2, aMul * (0.18 + 0.82 * tw) * p.alpha * 0.42);
-    }
-    // wish stars
-    for (const w of S.wishStars) {
-      if (!w.px) continue;
-      bloomDraw(SPR.glowGold, w.px, w.py, w.size * uSc * w.ps * 2.2, 0.7);
-    }
-    // ornaments
-    for (const p of ornaments) {
-      if (!p.px || !p.sprSz || !p.vis) continue;
-      const warm = p.name === 'ornLantern' || p.name === 'ornRuby' || p.name === 'ornGold' || p.name === 'ornAmber' || p.name === 'ornStar';
-      const spr = warm ? SPR.glowGold : SPR.glowIce;
-      bloomDraw(spr, p.px, p.py, p.sprSz * 1.4, (p.name === 'ornLantern' ? 0.36 : 0.24) * p.a);
-    }
-    // flares
-    for (const fl of S.flares) {
-      const p = fl.list === 0 ? lights[fl.idx] : sparkles[fl.idx];
-      if (!p || !p.px) continue;
-      const pc = (t - fl.start) / fl.dur;
-      if (pc < 0 || pc > 1) continue;
-      const pulse = Math.pow(Math.sin(PI * pc), 2);
-      bloomDraw(SPR.sparkWhite, p.px, p.py, 36 * uSc * p.ps, pulse * 0.8);
+    if (!S.liteMode) {
+      // sparkles
+      for (let i = 0; i < sparkles.length; i++) {
+        const p = sparkles[i];
+        if (!p.px || p.px === 0) continue;
+        const aMul = tn > 1.5 ? 1 : smoothstep(p.delay - 0.08, p.delay + 0.1, tn);
+        if (aMul <= 0.01) continue;
+        const tw = Math.pow(0.5 + 0.5 * Math.sin(t * p.twSpeed + p.twPhase), 2.2);
+        bloomDraw(p.spr, p.px, p.py, p.sz * uSc * p.ps * 1.2, aMul * (0.18 + 0.82 * tw) * p.alpha * 0.42);
+      }
+      // wish stars
+      for (const w of S.wishStars) {
+        if (!w.px) continue;
+        bloomDraw(SPR.glowGold, w.px, w.py, w.size * uSc * w.ps * 2.2, 0.7);
+      }
+      // ornaments
+      for (const p of ornaments) {
+        if (!p.px || !p.sprSz || !p.vis) continue;
+        const warm = p.name === 'ornLantern' || p.name === 'ornRuby' || p.name === 'ornGold' || p.name === 'ornAmber' || p.name === 'ornStar';
+        const spr = warm ? SPR.glowGold : SPR.glowIce;
+        bloomDraw(spr, p.px, p.py, p.sprSz * 1.4, (p.name === 'ornLantern' ? 0.36 : 0.24) * p.a);
+      }
+      // flares
+      for (const fl of S.flares) {
+        const p = fl.list === 0 ? lights[fl.idx] : sparkles[fl.idx];
+        if (!p || !p.px) continue;
+        const pc = (t - fl.start) / fl.dur;
+        if (pc < 0 || pc > 1) continue;
+        const pulse = Math.pow(Math.sin(PI * pc), 2);
+        bloomDraw(SPR.sparkWhite, p.px, p.py, 36 * uSc * p.ps, pulse * 0.8);
+      }
     }
   }
   // flashes
@@ -6057,13 +6118,17 @@ function renderBloom(t) {
     bloomDraw(SPR.glowGold, S.wishFlight.x, S.wishFlight.y, 54, 0.85);
   }
   A.globalAlpha = 1;
-  const B = bloomBCtx;
-  B.setTransform(1, 0, 0, 1, 0, 0);
-  B.globalCompositeOperation = 'source-over';
-  B.globalAlpha = 1;
-  B.clearRect(0, 0, bloomBW, bloomBH);
-  B.imageSmoothingEnabled = true;
-  B.drawImage(bloomA, 0, 0, bloomBW, bloomBH);
+  const lite = S.liteMode;
+  const doWide = level >= 2 && !lite;
+  if (doWide) {
+    const B = bloomBCtx;
+    B.setTransform(1, 0, 0, 1, 0, 0);
+    B.globalCompositeOperation = 'source-over';
+    B.globalAlpha = 1;
+    B.clearRect(0, 0, bloomBW, bloomBH);
+    B.imageSmoothingEnabled = true;
+    B.drawImage(bloomA, 0, 0, bloomBW, bloomBH);
+  }
   // composite
   const c = ctx;
   const boost = 1 + S.bloomBoost * 0.42;
@@ -6071,7 +6136,7 @@ function renderBloom(t) {
   c.imageSmoothingEnabled = true;
   c.globalAlpha = clamp(0.23 * boost, 0, 1);
   c.drawImage(bloomA, 0, 0, bloomAW, bloomAH, 0, 0, W, H);
-  if (level >= 2) {
+  if (doWide) {
     c.globalAlpha = clamp(0.25 * boost, 0, 1);
     c.drawImage(bloomB, 0, 0, bloomBW, bloomBH, 0, 0, W, H);
   }
@@ -6264,10 +6329,11 @@ function applyTier(n) {
   S.tuftStride = 1;
   S.snowStride = t.snow >= 0.8 ? 1 : 2;
   S.moteStride = t.mote >= 0.9 ? 1 : 2;
-  S.reflectOn = t.reflect;
+  S.reflectOn = t.reflect && IS_DESKTOP_BUDGET;
   S.raysOn = false;
-  S.fgOn = t.fg;
-  S.auroraOn = t.aurora;
+  S.fgOn = t.fg && IS_DESKTOP_BUDGET;
+  S.auroraOn = t.aurora && !IS_TOUCH;
+  S.lightHalo = IS_DESKTOP_BUDGET && n === 0;
   S.bloomLevel = t.bloom;
   S.bloomOn = t.bloom > 0;
   app.classList.toggle('fx-low', S.quality >= 4);
@@ -6281,12 +6347,12 @@ function trackPerf(rawDt, now) {
   // Sheet-open frames are intentionally throttled (~24fps); never treat them as device slowness.
   if (S.sheet) return;
   if (!S.opened || S.quality >= TIER.length - 1) return;
-  if (now - S.revealStart < 4200) return;
+  if (now - S.revealStart < 3400) return;
   const ms = rawDt * 1000;
   S.frameEMA = lerp(S.frameEMA, Math.min(ms, 80), 0.06);
   if (ms > 22) S.slowFrames++;
   else S.slowFrames = Math.max(0, S.slowFrames - 1.5);
-  if (S.slowFrames > 45 || (S.frameEMA > 34 && S.slowFrames > 12)) {
+  if (S.slowFrames > 34 || (S.frameEMA > 32 && S.slowFrames > 10)) {
     applyTier(S.quality + 1);
   }
 }
@@ -6296,16 +6362,17 @@ function trackPerf(rawDt, now) {
    ============================================================ */
 function renderFrame(t) {
   const c = ctx;
+  const lite = S.liteMode;
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
   c.globalCompositeOperation = 'source-over';
   c.globalAlpha = 1;
   c.clearRect(0, 0, W, H);
 
   if (skyCanvas) c.drawImage(skyCanvas, 0, 0, W, H);
-  if (S.auroraOn) drawAurora(t);
+  if (S.auroraOn && !lite) drawAurora(t);
   if (groundCanvas) c.drawImage(groundCanvas, 0, 0, W, H);
   drawGroundLight(t);
-  if (S.reflectOn) drawReflection(t);
+  if (S.reflectOn && !lite) drawReflection(t);
   drawSwirls(t);
   drawRibbons(t);
   drawFine(t);
@@ -6329,23 +6396,21 @@ function renderFrame(t) {
 
   renderBloom(t);
 
-  if (S.fgOn) drawSnowFore(t);
+  if (S.fgOn && !lite) drawSnowFore(t);
   drawShooting(t);
 }
 
 function frame(now) {
   if (!S.running) return;
+  // Canvas is paused while any sheet is open (typing / keyboard stays perfectly smooth).
+  if (S.sheet) { S.running = false; return; }
   S.raf = requestAnimationFrame(frame);
-  // While a sheet is open, the canvas is dimmed behind a scrim; render at ~24fps to keep sheet/typing buttery smooth.
-  if (S.sheet) {
-    if (now - S.lastSheetDraw < 42) { S.lastT = now; return; }
-    S.lastSheetDraw = now;
-  }
   const rawDt = Math.max(0.0005, (now - S.lastT) / 1000);
   S.lastT = now;
   const dt = clamp(rawDt, 0.001, 0.05);
   S.time = now / 1000;
   const t = S.time;
+  S.liteMode = S.dragging || S.pointerDown || now < S.fxLiteUntil;
 
   const RD = revealDuration();
   if (S.phase === 'revealing') {
@@ -6435,6 +6500,8 @@ function initDebug() {
       counts: { fine: fine.length, needles: needles.length, sparkles: sparkles.length, lights: lights.length, ornaments: ornaments.length, motes: motes.length, snow: snow.length, dust: dust.length, ribbons: ribbons.length, swirls: swirls.reduce((a, r) => a + r.n, 0), branches: branches.length },
       reducedMotion: S.reducedMotion,
       sheet: S.sheet ? S.sheet.id : null,
+      running: S.running,
+      liteMode: S.liteMode,
       resizeBuilds: S.resizeBuilds,
       qualityLog: S.qualityLog,
       sparks: sparks.length,
@@ -6452,7 +6519,7 @@ function initDebug() {
 function init() {
   buildAtlas();
   buildGroundPool();
-  auroraRibbons = [
+  auroraRibbons = IS_TOUCH ? [] : [
     makeAuroraRibbon([[74, 250, 196], [58, 210, 230]]),
     makeAuroraRibbon([[196, 104, 255], [255, 104, 208]]),
     makeAuroraRibbon([[90, 228, 240], [150, 136, 255]]),
@@ -6466,13 +6533,20 @@ function init() {
   const rect = app.getBoundingClientRect();
   W = Math.max(1, Math.round(rect.width || window.innerWidth));
   H = Math.max(1, Math.round(rect.height || window.innerHeight));
-  S.quality = 0;
+  S.quality = chooseInitialQuality();
   GEO.baseR = chooseBaseR();
   DPR = computeDPR();
   computeLayout();
   setCanvasSize();
   initBloomBuffers();
   BUDGET = chooseBudget();
+  const initTier = TIER[S.quality];
+  S.reflectOn = initTier.reflect && IS_DESKTOP_BUDGET;
+  S.fgOn = initTier.fg && IS_DESKTOP_BUDGET;
+  S.auroraOn = initTier.aurora && !IS_TOUCH;
+  S.lightHalo = IS_DESKTOP_BUDGET && S.quality === 0;
+  S.bloomLevel = initTier.bloom;
+  S.bloomOn = initTier.bloom > 0;
   buildTree();
   buildBackdrop();
   ornOrder = ornaments.map((_, i) => i);
