@@ -3385,6 +3385,533 @@ function buildGround() {
 }
 
 
+/* ---- 16-gifts.js ---- */
+/* ============================================================
+   Solid wrapped gift boxes (pre-rendered 3D-look sprites)
+   Placed around the tree base on the frozen lake.
+   ============================================================ */
+const GIFT_SPRITES = [];
+const GIFT_LIVE = [];
+const GIFT_SIZE = 512;
+
+const GIFT_GOLD = { hi: '#fff6e0', mid: '#f6cf80', lo: '#c99340', dark: '#8a5a1c', edge: '#5c3a10' };
+const GIFT_GOLD_BOW = { hi: '#fff8e8', mid: '#f8d58c', lo: '#d09c48', dark: '#96621f' };
+const GIFT_RUBY = { hi: '#ffd2cf', mid: '#e04552', lo: '#a51c2c', dark: '#6f0f1c', edge: '#4a0912' };
+const GIFT_RUBY_BOW = { hi: '#ffd8d4', mid: '#e85862', lo: '#ad2233', dark: '#76111f' };
+const GIFT_SILVER = { hi: '#ffffff', mid: '#dbe9ff', lo: '#9fb6dd', dark: '#6781ae', edge: '#445c86' };
+const GIFT_SILVER_BOW = { hi: '#ffffff', mid: '#e4efff', lo: '#aec4e8', dark: '#728db9' };
+const GIFT_EMERALD = { hi: '#d8fff0', mid: '#2fc59c', lo: '#11846a', dark: '#0a5644', edge: '#063a2e' };
+const GIFT_EMERALD_BOW = { hi: '#e2fff6', mid: '#38d4a8', lo: '#159276', dark: '#0c5f4c' };
+
+const GIFT_MATS = [
+  {
+    name: 'emerald',
+    top: ['#2f9a86', '#176658'], front: ['#136453', '#0a3d34'], side: ['#0a3a31', '#06251f'],
+    pattern: 'stars', patCol: '#ffe2a4', patAlpha: 0.55,
+    ribbon: GIFT_GOLD, bow: GIFT_GOLD_BOW,
+    rim: 'rgba(208,255,238,0.5)', ground: 'rgba(64,224,184,0.18)', shadow: 0.68,
+  },
+  {
+    name: 'ruby',
+    top: ['#dd4658', '#a51e32'], front: ['#a51e32', '#701122'], side: ['#5a0c1a', '#3c0711'],
+    pattern: 'dots', patCol: '#ffd88a', patAlpha: 0.5,
+    ribbon: GIFT_GOLD, bow: GIFT_GOLD_BOW,
+    rim: 'rgba(255,214,204,0.48)', ground: 'rgba(255,110,120,0.16)', shadow: 0.68,
+  },
+  {
+    name: 'navy',
+    top: ['#3463b4', '#1b3d78'], front: ['#183a72', '#0e244c'], side: ['#0a1c3e', '#06122b'],
+    pattern: 'snow', patCol: '#d8ecff', patAlpha: 0.6,
+    ribbon: GIFT_SILVER, bow: GIFT_SILVER_BOW,
+    rim: 'rgba(214,236,255,0.52)', ground: 'rgba(120,170,255,0.18)', shadow: 0.68,
+  },
+  {
+    name: 'ivory',
+    top: ['#fdf5e2', '#ead9b8'], front: ['#e8d8b6', '#c6b28b'], side: ['#a8946c', '#7e6d4d'],
+    pattern: 'stars', patCol: '#cf9b42', patAlpha: 0.6,
+    ribbon: GIFT_RUBY, bow: GIFT_RUBY_BOW,
+    rim: 'rgba(255,250,236,0.72)', ground: 'rgba(255,210,160,0.18)', shadow: 0.64,
+  },
+  {
+    name: 'gold',
+    top: ['#ffedc0', '#ebc677'], front: ['#e6bf70', '#c49445'], side: ['#9c7030', '#6e4a1a'],
+    pattern: 'stars', patCol: '#fffbe8', patAlpha: 0.62,
+    ribbon: GIFT_EMERALD, bow: GIFT_EMERALD_BOW,
+    rim: 'rgba(255,246,220,0.7)', ground: 'rgba(255,208,130,0.2)', shadow: 0.64,
+  },
+];
+
+function giftGlint(g, x, y, r, a) {
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  const col = '255,238,190';
+  for (const [ang, len, half] of [[0, r, r * 0.17], [PI / 2, r, r * 0.17], [PI / 4, r * 0.55, r * 0.1], [-PI / 4, r * 0.55, r * 0.1]]) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(ang);
+    const lg = g.createLinearGradient(-len, 0, len, 0);
+    lg.addColorStop(0, `rgba(${col},0)`);
+    lg.addColorStop(0.5, `rgba(255,255,246,${a})`);
+    lg.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = lg;
+    g.beginPath();
+    g.moveTo(-len, 0);
+    g.quadraticCurveTo(0, -half, len, 0);
+    g.quadraticCurveTo(0, half, -len, 0);
+    g.fill();
+    g.restore();
+  }
+  const cg = g.createRadialGradient(x, y, 0, x, y, r * 0.56);
+  cg.addColorStop(0, `rgba(255,255,248,${a})`);
+  cg.addColorStop(1, 'rgba(255,220,140,0)');
+  g.fillStyle = cg;
+  g.beginPath();
+  g.arc(x, y, r * 0.56, 0, TAU);
+  g.fill();
+  g.restore();
+}
+
+function giftStar(g, x, y, r, rot, color, alpha) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const rr = i % 2 === 0 ? r : r * 0.42;
+    const a = i * PI / 4;
+    const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+    if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+  }
+  g.closePath();
+  g.globalAlpha = alpha;
+  g.fillStyle = color;
+  g.fill();
+  g.restore();
+}
+
+function giftTopPt(u, v) {
+  const fl = [0.115, 0.43], fr = [0.715, 0.43], br = [0.895, 0.29], bl = [0.295, 0.28];
+  const fx = lerp(fl[0], fr[0], u), fy = lerp(fl[1], fr[1], u);
+  const bx = lerp(bl[0], br[0], u), by = lerp(bl[1], br[1], u);
+  return [lerp(fx, bx, v), lerp(fy, by, v)];
+}
+
+function giftRibGrad(g, x0, y0, x1, y1, rib) {
+  const lg = g.createLinearGradient(x0, y0, x1, y1);
+  lg.addColorStop(0, rib.lo);
+  lg.addColorStop(0.24, rib.hi);
+  lg.addColorStop(0.48, rib.mid);
+  lg.addColorStop(0.76, rib.lo);
+  lg.addColorStop(1, rib.dark);
+  return lg;
+}
+
+function giftPoly(g, pts, close = true) {
+  g.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    if (i === 0) g.moveTo(pts[i][0], pts[i][1]); else g.lineTo(pts[i][0], pts[i][1]);
+  }
+  if (close) g.closePath();
+}
+
+function giftPattern(g, mat, x0, y0, x1, y1, rnd) {
+  const w = x1 - x0, h = y1 - y0;
+  g.save();
+  if (mat.pattern === 'stars') {
+    for (let i = 0; i < 34; i++) {
+      const x = x0 + rnd() * w, y = y0 + rnd() * h;
+      const r = 0.009 + rnd() * 0.016;
+      if (rnd() < 0.72) giftStar(g, x, y, r, rnd() * 0.8 - 0.4, mat.patCol, mat.patAlpha * (0.45 + rnd() * 0.55));
+      else {
+        g.globalAlpha = mat.patAlpha * (0.4 + rnd() * 0.4);
+        g.fillStyle = mat.patCol;
+        g.beginPath();
+        g.arc(x, y, r * 0.42, 0, TAU);
+        g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+  } else if (mat.pattern === 'dots') {
+    for (let i = 0; i < 40; i++) {
+      const x = x0 + rnd() * w, y = y0 + rnd() * h;
+      g.globalAlpha = mat.patAlpha * (0.35 + rnd() * 0.55);
+      g.fillStyle = mat.patCol;
+      g.beginPath();
+      g.arc(x, y, 0.006 + rnd() * 0.011, 0, TAU);
+      g.fill();
+      g.globalAlpha = 1;
+    }
+  } else if (mat.pattern === 'snow') {
+    for (let i = 0; i < 22; i++) {
+      const x = x0 + rnd() * w, y = y0 + rnd() * h;
+      const r = 0.013 + rnd() * 0.017;
+      g.save();
+      g.translate(x, y);
+      g.globalAlpha = mat.patAlpha * (0.4 + rnd() * 0.5);
+      g.strokeStyle = mat.patCol;
+      g.lineWidth = 0.0045;
+      g.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        g.rotate(PI / 3);
+        g.beginPath();
+        g.moveTo(-r, 0);
+        g.lineTo(r, 0);
+        g.stroke();
+      }
+      g.restore();
+      g.globalAlpha = 1;
+    }
+    for (let i = 0; i < 16; i++) {
+      g.globalAlpha = mat.patAlpha * (0.3 + rnd() * 0.4);
+      g.fillStyle = mat.patCol;
+      g.beginPath();
+      g.arc(x0 + rnd() * w, y0 + rnd() * h, 0.005 + rnd() * 0.007, 0, TAU);
+      g.fill();
+      g.globalAlpha = 1;
+    }
+  }
+  g.restore();
+}
+
+function giftFace(g, pts, mat, kind, rnd) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  g.save();
+  giftPoly(g, pts);
+  const cols = kind === 'top' ? mat.top : kind === 'front' ? mat.front : mat.side;
+  const lg = g.createLinearGradient(x0, y0, kind === 'side' ? x1 : x0, y1);
+  lg.addColorStop(0, cols[0]);
+  lg.addColorStop(1, cols[1]);
+  g.fillStyle = lg;
+  g.fill();
+  g.clip();
+  giftPattern(g, mat, x0 - 0.02, y0 - 0.02, x1 + 0.02, y1 + 0.02, rnd);
+  if (kind === 'front') {
+    const sh = g.createLinearGradient(x0, 0, x1, 0);
+    sh.addColorStop(0, 'rgba(255,248,228,0.16)');
+    sh.addColorStop(0.42, 'rgba(255,255,255,0)');
+    sh.addColorStop(1, 'rgba(2,10,14,0.36)');
+    g.fillStyle = sh;
+    g.fillRect(x0, y0, x1 - x0, y1 - y0);
+    const vg = g.createLinearGradient(0, y0, 0, y1);
+    vg.addColorStop(0, 'rgba(255,255,255,0.06)');
+    vg.addColorStop(0.6, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,4,8,0.34)');
+    g.fillStyle = vg;
+    g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  } else if (kind === 'top') {
+    const sh = g.createLinearGradient(x0, y0, x1, y1);
+    sh.addColorStop(0, 'rgba(255,255,244,0.2)');
+    sh.addColorStop(0.45, 'rgba(255,255,255,0.02)');
+    sh.addColorStop(1, 'rgba(2,10,14,0.24)');
+    g.fillStyle = sh;
+    g.fillRect(x0 - 0.02, y0 - 0.02, x1 - x0 + 0.04, y1 - y0 + 0.04);
+  } else {
+    const sh = g.createLinearGradient(x0, y0, x1, y1);
+    sh.addColorStop(0, 'rgba(2,8,12,0.18)');
+    sh.addColorStop(0.6, 'rgba(2,8,12,0.36)');
+    sh.addColorStop(1, 'rgba(2,8,12,0.52)');
+    g.fillStyle = sh;
+    g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  }
+  g.restore();
+}
+
+function giftBand(g, pts, rib, dirX, dirY, rnd) {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  g.save();
+  // soft shadow under ribbon
+  g.save();
+  g.translate(0.012, 0.014);
+  giftPoly(g, pts);
+  g.fillStyle = 'rgba(2,8,10,0.34)';
+  g.fill();
+  g.restore();
+  giftPoly(g, pts);
+  const grad = giftRibGrad(g, dirX === 0 ? x0 : x0, dirX === 0 ? y0 : y0, dirX === 0 ? x1 : lerp(x0, x1, 0.2), dirX === 0 ? lerp(y0, y1, 0.2) : y1, rib);
+  g.fillStyle = grad;
+  g.fill();
+  g.clip();
+  // sheen line along the ribbon
+  const cxp = (x0 + x1) / 2, cyp = (y0 + y1) / 2;
+  const sx0 = dirX === 0 ? x0 : x0, sy0 = dirX === 0 ? y0 : y0;
+  g.strokeStyle = 'rgba(255,255,250,0.55)';
+  g.lineWidth = 0.011;
+  g.beginPath();
+  if (dirX === 0) {
+    // vertical-ish band: bright streak near left third
+    const px = lerp(x0, x1, 0.32);
+    g.moveTo(px, y0 - 0.02);
+    g.lineTo(px, y1 + 0.02);
+  } else {
+    const py = lerp(y0, y1, 0.34);
+    g.moveTo(x0 - 0.02, py);
+    g.lineTo(x1 + 0.02, py);
+  }
+  g.stroke();
+  // woven texture dots
+  for (let i = 0; i < 10; i++) {
+    g.globalAlpha = 0.2 + rnd() * 0.25;
+    g.fillStyle = '#fff8e8';
+    g.beginPath();
+    g.arc(x0 + rnd() * (x1 - x0), y0 + rnd() * (y1 - y0), 0.006, 0, TAU);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+  g.restore();
+  // crisp edges
+  giftPoly(g, pts);
+  g.strokeStyle = rib.edge;
+  g.lineWidth = 0.007;
+  g.globalAlpha = 0.55;
+  g.stroke();
+  g.globalAlpha = 1;
+}
+
+function giftBow(g, rib, rnd) {
+  // shadow on top face
+  g.save();
+  g.translate(0.45, 0.365);
+  g.scale(1, 0.34);
+  const sg = g.createRadialGradient(0, 0, 0.02, 0, 0, 0.26);
+  sg.addColorStop(0, 'rgba(2,8,10,0.5)');
+  sg.addColorStop(1, 'rgba(2,8,10,0)');
+  g.fillStyle = sg;
+  g.beginPath();
+  g.arc(0, 0, 0.26, 0, TAU);
+  g.fill();
+  g.restore();
+
+  const loops = [
+    { x: 0.325, y: 0.286, rx: 0.128, ry: 0.074, rot: -0.36 },
+    { x: 0.575, y: 0.274, rx: 0.128, ry: 0.074, rot: 0.28 },
+  ];
+  // ribbon tails first (behind loops)
+  for (const sgn of [-1, 1]) {
+    g.save();
+    g.translate(0.452 + sgn * 0.038, 0.375);
+    g.rotate(sgn * 0.3);
+    const tg = g.createLinearGradient(-0.045, 0, 0.045, 0.13);
+    tg.addColorStop(0, rib.hi);
+    tg.addColorStop(0.35, rib.mid);
+    tg.addColorStop(0.8, rib.lo);
+    tg.addColorStop(1, rib.dark);
+    g.fillStyle = tg;
+    g.beginPath();
+    g.moveTo(-0.04, 0);
+    g.lineTo(0.04, 0);
+    g.lineTo(0.06, 0.125);
+    g.lineTo(0.018, 0.1);
+    g.lineTo(-0.012, 0.135);
+    g.lineTo(-0.058, 0.12);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = rib.edge;
+    g.globalAlpha = 0.5;
+    g.lineWidth = 0.006;
+    g.stroke();
+    g.globalAlpha = 0.5;
+    g.strokeStyle = '#ffffff';
+    g.lineWidth = 0.007;
+    g.beginPath();
+    g.moveTo(-0.018, 0.02);
+    g.lineTo(-0.026, 0.1);
+    g.stroke();
+    g.restore();
+  }
+  for (const lp of loops) {
+    g.save();
+    g.translate(lp.x, lp.y);
+    g.rotate(lp.rot);
+    // outer loop
+    const lg = g.createLinearGradient(-lp.rx, -lp.ry, lp.rx, lp.ry);
+    lg.addColorStop(0, rib.hi);
+    lg.addColorStop(0.32, rib.mid);
+    lg.addColorStop(0.7, rib.lo);
+    lg.addColorStop(1, rib.dark);
+    g.fillStyle = lg;
+    g.beginPath();
+    g.ellipse(0, 0, lp.rx, lp.ry, 0, 0, TAU);
+    g.fill();
+    g.strokeStyle = rib.edge;
+    g.globalAlpha = 0.55;
+    g.lineWidth = 0.008;
+    g.stroke();
+    g.globalAlpha = 1;
+    // fold hole
+    const hg = g.createLinearGradient(-lp.rx * 0.5, -lp.ry * 0.5, lp.rx * 0.5, lp.ry * 0.5);
+    hg.addColorStop(0, rib.dark);
+    hg.addColorStop(1, rib.lo);
+    g.fillStyle = hg;
+    g.beginPath();
+    g.ellipse(-lp.rx * 0.08, 0.004, lp.rx * 0.48, lp.ry * 0.42, 0, 0, TAU);
+    g.fill();
+    // highlight
+    g.strokeStyle = 'rgba(255,255,250,0.72)';
+    g.lineWidth = 0.012;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.ellipse(0, 0, lp.rx * 0.78, lp.ry * 0.72, 0, PI * 1.08, PI * 1.52);
+    g.stroke();
+    g.restore();
+  }
+  // knot
+  const kg = g.createRadialGradient(0.432, 0.318, 0.004, 0.45, 0.338, 0.06);
+  kg.addColorStop(0, rib.hi);
+  kg.addColorStop(0.45, rib.mid);
+  kg.addColorStop(0.85, rib.lo);
+  kg.addColorStop(1, rib.dark);
+  g.fillStyle = kg;
+  g.beginPath();
+  g.ellipse(0.45, 0.336, 0.052, 0.045, -0.15, 0, TAU);
+  g.fill();
+  g.strokeStyle = rib.edge;
+  g.globalAlpha = 0.5;
+  g.lineWidth = 0.007;
+  g.stroke();
+  g.globalAlpha = 1;
+  g.fillStyle = 'rgba(255,255,252,0.75)';
+  g.beginPath();
+  g.ellipse(0.433, 0.321, 0.017, 0.011, -0.5, 0, TAU);
+  g.fill();
+  // tiny baked glints
+  giftGlint(g, 0.33 + rnd() * 0.03, 0.27 + rnd() * 0.02, 0.022, 0.65);
+  giftGlint(g, 0.57 + rnd() * 0.03, 0.26 + rnd() * 0.02, 0.02, 0.55);
+}
+
+function buildGiftSprite(mat, seed) {
+  const rnd = rngFactory(seed);
+  const c = document.createElement('canvas');
+  c.width = GIFT_SIZE;
+  c.height = GIFT_SIZE;
+  const g = c.getContext('2d');
+  g.scale(GIFT_SIZE, GIFT_SIZE);
+
+  // contact shadow + colored ground glow
+  g.save();
+  g.translate(0.5, 0.905);
+  g.scale(1, 0.23);
+  const sg = g.createRadialGradient(0, 0, 0.02, 0, 0, 0.46);
+  sg.addColorStop(0, `rgba(1,8,10,${mat.shadow})`);
+  sg.addColorStop(0.55, `rgba(1,8,10,${mat.shadow * 0.55})`);
+  sg.addColorStop(1, 'rgba(1,8,10,0)');
+  g.fillStyle = sg;
+  g.beginPath();
+  g.arc(0, 0, 0.46, 0, TAU);
+  g.fill();
+  g.restore();
+  g.save();
+  g.translate(0.5, 0.93);
+  g.scale(1, 0.2);
+  const gg = g.createRadialGradient(0, 0, 0.02, 0, 0, 0.4);
+  gg.addColorStop(0, mat.ground);
+  gg.addColorStop(0.6, mat.ground);
+  gg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.globalAlpha = 0.5;
+  g.fillStyle = gg;
+  g.beginPath();
+  g.arc(0, 0, 0.4, 0, TAU);
+  g.fill();
+  g.restore();
+
+  // box body: front + right side
+  giftFace(g, [[0.132, 0.505], [0.71, 0.505], [0.71, 0.888], [0.132, 0.888]], mat, 'front', rnd);
+  giftFace(g, [[0.71, 0.505], [0.888, 0.362], [0.888, 0.748], [0.71, 0.888]], mat, 'side', rnd);
+
+  // lid top + lips
+  giftFace(g, [[0.115, 0.43], [0.715, 0.43], [0.895, 0.29], [0.295, 0.28]], mat, 'top', rnd);
+  giftFace(g, [[0.105, 0.43], [0.725, 0.43], [0.725, 0.507], [0.105, 0.507]], mat, 'front', rnd);
+  giftFace(g, [[0.725, 0.43], [0.895, 0.29], [0.895, 0.367], [0.725, 0.507]], mat, 'side', rnd);
+
+  // ribbon belt A: front vertical + lid lip + top
+  giftBand(g, [[0.372, 0.507], [0.464, 0.507], [0.464, 0.888], [0.372, 0.888]], mat.ribbon, 0, 1, rnd);
+  giftBand(g, [[0.372, 0.43], [0.464, 0.43], [0.464, 0.507], [0.372, 0.507]], mat.ribbon, 0, 1, rnd);
+  giftBand(g, [giftTopPt(0.368, 0), giftTopPt(0.455, 0), giftTopPt(0.455, 1), giftTopPt(0.368, 1)], mat.ribbon, 0, 1, rnd);
+
+  // ribbon belt B: across top + side wrap
+  giftBand(g, [giftTopPt(0.04, 0.38), giftTopPt(0.96, 0.38), giftTopPt(0.96, 0.55), giftTopPt(0.04, 0.55)], mat.ribbon, 1, 0, rnd);
+  giftBand(g, [[0.79, 0.373], [0.822, 0.352], [0.822, 0.428], [0.79, 0.45]], mat.ribbon, 1, 0, rnd);
+  giftBand(g, [[0.778, 0.452], [0.81, 0.431], [0.81, 0.813], [0.778, 0.836]], mat.ribbon, 1, 0, rnd);
+
+  // bow on top
+  giftBow(g, mat.bow, rnd);
+
+  // snow dusting on the top back edge & corners
+  g.save();
+  giftPoly(g, [[0.115, 0.43], [0.715, 0.43], [0.895, 0.29], [0.295, 0.28]]);
+  g.clip();
+  for (let i = 0; i < 9; i++) {
+    const u = rnd(), v = 0.02 + rnd() * 0.22;
+    const [x, y] = giftTopPt(u, v);
+    const rx = 0.04 + rnd() * 0.07, ry = 0.016 + rnd() * 0.022;
+    const sgg = g.createRadialGradient(x, y, 0, x, y, rx);
+    sgg.addColorStop(0, 'rgba(236,248,255,0.5)');
+    sgg.addColorStop(0.55, 'rgba(220,240,255,0.24)');
+    sgg.addColorStop(1, 'rgba(220,240,255,0)');
+    g.save();
+    g.translate(x, y);
+    g.scale(1, ry / rx);
+    g.fillStyle = sgg;
+    g.beginPath();
+    g.arc(0, 0, rx, 0, TAU);
+    g.fill();
+    g.restore();
+  }
+  for (let i = 0; i < 12; i++) {
+    const u = rnd(), v = rnd() * 0.35;
+    const [x, y] = giftTopPt(u, v);
+    g.fillStyle = `rgba(255,255,255,${0.35 + rnd() * 0.4})`;
+    g.beginPath();
+    g.arc(x, y, 0.004 + rnd() * 0.006, 0, TAU);
+    g.fill();
+  }
+  g.restore();
+
+  // crisp edge lights
+  g.save();
+  g.lineCap = 'round';
+  // top face lit edges
+  g.strokeStyle = mat.rim;
+  g.lineWidth = 0.011;
+  g.beginPath();
+  g.moveTo(0.118, 0.43); g.lineTo(0.712, 0.43); g.lineTo(0.892, 0.292);
+  g.stroke();
+  // lid lip highlight
+  g.globalAlpha = 0.8;
+  g.beginPath();
+  g.moveTo(0.11, 0.434); g.lineTo(0.72, 0.434);
+  g.stroke();
+  g.globalAlpha = 1;
+  // dark bottom edge
+  g.strokeStyle = 'rgba(2,8,10,0.5)';
+  g.lineWidth = 0.012;
+  g.beginPath();
+  g.moveTo(0.13, 0.888); g.lineTo(0.71, 0.888); g.lineTo(0.888, 0.748);
+  g.stroke();
+  // bow glints
+  g.restore();
+
+  return c;
+}
+
+function buildGiftSprites() {
+  GIFT_SPRITES.length = 0;
+  GIFT_LIVE.length = 0;
+  for (let i = 0; i < GIFT_MATS.length; i++) {
+    GIFT_SPRITES.push(buildGiftSprite(GIFT_MATS[i], 7300 + i * 41));
+    const lr = rngFactory(8800 + i * 29);
+    GIFT_LIVE.push([
+      { x: 0.446, y: 0.33, sz: 12, ph: lr() * TAU, sp: 1.4 + lr() * 1.6 },
+      { x: 0.33, y: 0.286, sz: 8, ph: lr() * TAU, sp: 1.2 + lr() * 1.8 },
+      { x: 0.575, y: 0.274, sz: 8, ph: lr() * TAU, sp: 1.2 + lr() * 1.8 },
+      { x: 0.42, y: 0.64, sz: 7, ph: lr() * TAU, sp: 1.0 + lr() * 1.6 },
+      { x: 0.58, y: 0.6, sz: 6, ph: lr() * TAU, sp: 1.3 + lr() * 1.5 },
+    ]);
+  }
+}
+
+
 /* ---- 20-scene.js ---- */
 /* ============================================================
    Layout, projection, quality tiers
@@ -3512,6 +4039,7 @@ let needles = [];
 let sparkles = [];
 let lights = [];
 let ornaments = [];
+let gifts = [];
 let motes = [];
 let dust = [];
 let snow = [];
@@ -3866,6 +4394,7 @@ function buildTree() {
     });
     ornIdx++;
   }
+
 }
 
 function buildBackdrop() {
@@ -3987,6 +4516,16 @@ function buildBackdrop() {
     const d = ringDefs[ri];
     swirls.push({ ...d, ri });
   }
+}
+
+function buildGifts() {
+  gifts = [
+    { spr: 0, dx: -1.13, dy: 0.1, sizeU: 0.64, rot: 0.02, phase: 0.4, delay: 0.08, excite: 0, px: 0, py: 0, sizePx: 0, vis: 0 },
+    { spr: 1, dx: -1.02, dy: 0.38, sizeU: 0.44, rot: -0.05, phase: 1.7, delay: 0.22, excite: 0, px: 0, py: 0, sizePx: 0, vis: 0, small: true },
+    { spr: 2, dx: 1.13, dy: 0.11, sizeU: 0.66, rot: -0.025, phase: 2.6, delay: 0.12, excite: 0, px: 0, py: 0, sizePx: 0, vis: 0 },
+    { spr: 3, dx: 1.02, dy: 0.39, sizeU: 0.44, rot: 0.045, phase: 3.5, delay: 0.26, excite: 0, px: 0, py: 0, sizePx: 0, vis: 0, small: true },
+    { spr: 4, dx: -1.08, dy: -0.29, sizeU: 0.36, rot: 0.1, phase: 4.1, delay: 0.34, excite: 0, px: 0, py: 0, sizePx: 0, vis: 0, stackOn: 0 },
+  ];
 }
 
 let resizeTimer = 0;
@@ -4285,6 +4824,15 @@ function triggerBurst(x, y, opts = {}) {
   S.bloomBoost = Math.min(1.0, S.bloomBoost + 0.45);
   S.swirlBoost = Math.min(3.2, S.swirlBoost + 1.0);
   setFxLite(750);
+  // nearby presents behind the burst bounce playfully
+  for (const g of gifts) {
+    if (!g.sizePx) continue;
+    const d = Math.hypot(g.px - x, g.py - g.sizePx * 0.35 - y);
+    if (d < _unit * 1.4) {
+      const f = 1 - d / (_unit * 1.4);
+      g.excite = Math.max(g.excite, 0.4 + 0.6 * f);
+    }
+  }
   spawnRing(x, y, { r0: 8, r1: R * 1.72, life: 0.68, kind: 'gold', alpha: 0.68, ease: 2.4 });
   spawnRing(x, y, { r0: 4, r1: R * 1.12, life: 0.84, kind: 'mint', alpha: 0.42, delay: 0.05, ease: 2.1 });
   spawnFlash(x, y, { r0: 10, r1: 80, life: 0.32, alpha: 0.5 });
@@ -5723,6 +6271,87 @@ function drawOrnaments(t) {
   c.globalCompositeOperation = 'source-over';
 }
 
+/* ============================================================
+   Solid wrapped gift boxes around the tree base
+   ============================================================ */
+function drawGifts(t) {
+  const tn = S.tn;
+  if (tn < 0 || !gifts.length) return;
+  const c = ctx;
+  const A = atlasCanvas;
+  const u = _unit;
+  const uSc = _unit / 100;
+  for (let i = 0; i < gifts.length; i++) {
+    const g = gifts[i];
+    let e, flash = 0;
+    if (tn > 1.5) e = 1;
+    else {
+      const raw = smoothstep(g.delay - 0.05, g.delay + 0.16, tn);
+      e = raw;
+      flash = 4 * raw * (1 - raw);
+    }
+    if (e <= 0.003) { g.vis = 0; g.px = 0; g.sizePx = 0; continue; }
+    const pop = clamp(easeOutBack(e), 0, 1.12);
+    const dScale = IS_DESKTOP_BUDGET ? 1.2 : 1;
+    const narrow = W < 360;
+    let gdx = g.dx * (IS_DESKTOP_BUDGET ? 1.05 : 1);
+    let gdy = g.dy;
+    if (g.small && narrow) { gdx = (g.dx < 0 ? -1 : 1) * 1.07; gdy = 0.5; }
+    if (g.stackOn != null) {
+      const base = gifts[g.stackOn];
+      gdx = base.dx * (IS_DESKTOP_BUDGET ? 1.05 : 1) + 0.05;
+      gdy = base.dy - 0.62 * base.sizeU * dScale + 0.012;
+    }
+    const size = g.sizeU * u * pop * dScale;
+    if (size < 6) { g.vis = 0; continue; }
+    const x = L.cx + gdx * u;
+    const y = L.baseY + gdy * u;
+    const ex = g.excite || 0;
+    const rot = g.rot + Math.sin(t * 0.55 + g.phase) * 0.006 + ex * Math.sin(t * 12 + g.phase) * 0.04;
+    const bob = ex * Math.sin(t * 10 + g.phase) * 0.024 * u;
+    g.px = x; g.py = y; g.sizePx = size; g.vis = 1; g.bob = bob;
+    const alpha = clamp(e * 1.25, 0, 1);
+    const spr = GIFT_SPRITES[g.spr % GIFT_SPRITES.length];
+    if (!spr) continue;
+    c.save();
+    c.globalCompositeOperation = 'source-over';
+    c.translate(x, y - bob);
+    c.rotate(rot);
+    c.globalAlpha = alpha;
+    c.drawImage(spr, -size * 0.5, -size * 0.9, size, size);
+    c.restore();
+    // live twinkles on bows and ribbons
+    if (e > 0.45) {
+      const live = GIFT_LIVE[g.spr % GIFT_LIVE.length];
+      if (live) {
+        const c0 = Math.cos(rot), s0 = Math.sin(rot);
+        c.globalCompositeOperation = 'lighter';
+        for (let k = 0; k < live.length; k++) {
+          const lp = live[k];
+          const px = (lp.x - 0.5) * size;
+          const py = (lp.y - 0.9) * size;
+          const sx = x + px * c0 - py * s0;
+          const sy = y - bob + px * s0 + py * c0;
+          const tw = Math.pow(0.5 + 0.5 * Math.sin(t * lp.sp + lp.ph), 2.2);
+          const a = alpha * (0.12 + 0.88 * tw);
+          if (a < 0.02) continue;
+          const sz = lp.sz * uSc * (0.65 + 0.65 * tw) * pop;
+          c.globalAlpha = clamp(a, 0, 1);
+          const sp = k === 0 ? SPR.sparkGold : (k % 2 ? SPR.sparkWhite : SPR.pinGold);
+          c.drawImage(A, sp.x, sp.y, sp.s, sp.s, sx - sz * 0.5, sy - sz * 0.5, sz, sz);
+        }
+        if (flash > 0.05) {
+          const fs = size * 1.55;
+          c.globalAlpha = clamp(flash * 0.4, 0, 0.55);
+          c.drawImage(A, SPR.glowGold.x, SPR.glowGold.y, SPR.glowGold.s, SPR.glowGold.s, x - fs * 0.5, y - size * 0.42 - fs * 0.5, fs, fs);
+        }
+        c.globalAlpha = 1;
+        c.globalCompositeOperation = 'source-over';
+      }
+    }
+  }
+}
+
 function drawStar(t) {
   const c = ctx;
   const A = atlasCanvas;
@@ -6149,6 +6778,11 @@ function renderBloom(t) {
    ============================================================ */
 function updateParticles(dt) {
   const k = 30, cp = 6.2;
+  for (let i = 0; i < gifts.length; i++) {
+    const g = gifts[i];
+    if (g.excite > 0.004) g.excite *= Math.exp(-3.0 * dt);
+    else if (g.excite) g.excite = 0;
+  }
   for (const arr of [fine, needles, sparkles, lights, ornaments]) {
     for (let i = 0; i < arr.length; i++) {
       const p = arr[i];
@@ -6381,6 +7015,7 @@ function renderFrame(t) {
   drawLights(t);
   drawWishStars(t);
   drawOrnaments(t);
+  drawGifts(t);
   drawStar(t);
 
   drawSnow(t, 0);
@@ -6497,7 +7132,8 @@ function initDebug() {
       bloomLevel: S.bloomLevel,
       qualityFlags: { reflect: S.reflectOn, fg: S.fgOn, aurora: S.auroraOn },
       particles: fine.length + needles.length + sparkles.length + lights.length + ornaments.length + motes.length + snow.length + dust.length + swirls.reduce((a, r) => a + r.n, 0),
-      counts: { fine: fine.length, needles: needles.length, sparkles: sparkles.length, lights: lights.length, ornaments: ornaments.length, motes: motes.length, snow: snow.length, dust: dust.length, ribbons: ribbons.length, swirls: swirls.reduce((a, r) => a + r.n, 0), branches: branches.length },
+      counts: { fine: fine.length, needles: needles.length, sparkles: sparkles.length, lights: lights.length, ornaments: ornaments.length, gifts: gifts.length, motes: motes.length, snow: snow.length, dust: dust.length, ribbons: ribbons.length, swirls: swirls.reduce((a, r) => a + r.n, 0), branches: branches.length },
+      gifts: gifts.map((g) => ({ x: +g.px.toFixed(1), y: +g.py.toFixed(1), size: +g.sizePx.toFixed(1), vis: g.vis || 0 })),
       reducedMotion: S.reducedMotion,
       sheet: S.sheet ? S.sheet.id : null,
       running: S.running,
@@ -6518,6 +7154,7 @@ function initDebug() {
 
 function init() {
   buildAtlas();
+  buildGiftSprites();
   buildGroundPool();
   auroraRibbons = IS_TOUCH ? [] : [
     makeAuroraRibbon([[74, 250, 196], [58, 210, 230]]),
@@ -6549,6 +7186,7 @@ function init() {
   S.bloomOn = initTier.bloom > 0;
   buildTree();
   buildBackdrop();
+  buildGifts();
   ornOrder = ornaments.map((_, i) => i);
   buildSky();
   buildGround();
